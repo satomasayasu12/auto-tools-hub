@@ -1,0 +1,13 @@
+﻿# Paid source, builds, internal state & scripts (NEVER publish)
+workspace/
+dist/
+state/
+scripts/
+
+# Python / OS artifacts
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+Thumbs.db
