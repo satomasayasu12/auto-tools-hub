@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Windows Downloads Duplicate Finder in PowerShell — Safe Offline Audit Cleaner Guide</title>
+<meta name="description" content="Find exact SHA-256 duplicate files and clean bloated Windows Desktop &amp; Downloads folders safely offline using built-in PowerShell. Dry-Run by default, zero permanent deletes, HTML report, and 1-command CSV rollback.">
+<link rel="canonical" href="https://satomasayasu12.github.io/auto-tools-hub/tools/win-desktop-audit-cleaner.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Auto Tools Hub">
+<meta property="og:title" content="Windows Downloads Duplicate Finder in PowerShell — Safe Offline Audit Cleaner">
+<meta property="og:description" content="Clean bloated Windows Desktop &amp; Downloads folders with zero third-party installs. Built-in PowerShell SHA-256 duplicate hunter with Dry-Run HTML reports and 1-command CSV rollback.">
+<meta property="og:url" content="https://satomasayasu12.github.io/auto-tools-hub/tools/win-desktop-audit-cleaner.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Windows Downloads Duplicate Finder in PowerShell — Safe Offline Audit Cleaner">
+<meta name="twitter:description" content="Zero-install PowerShell toolkit to audit bloated Windows folders, find exact SHA-256 duplicates, and archive old installers safely with CSV rollback.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Windows Desktop & Downloads Audit Cleaner (Pro Toolkit)",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Windows 10, Windows 11",
+      "softwareRequirements": "Windows PowerShell 5.1 or PowerShell 7+",
+      "url": "https://satomasayasu12.github.io/auto-tools-hub/tools/win-desktop-audit-cleaner.html",
+      "downloadUrl": "https://satomasayasu.gumroad.com/l/win-desktop-audit-cleaner",
+      "description": "100% offline, zero-install PowerShell toolkit that audits bloated Windows Desktop and Downloads folders, detects exact SHA-256 duplicates and old installers, generates a self-contained HTML report, and safely moves files to Archive or Recycle Bin with 1-command CSV rollback.",
+      "offers": {
+        "@type": "Offer",
+        "price": "9.00",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock",
+        "url": "https://satomasayasu.gumroad.com/l/win-desktop-audit-cleaner"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Will this PowerShell script permanently delete my files?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Never. By default the script runs in read-only Dry-Run mode and touches zero files. Even when you pass -Execute, it never calls permanent delete commands — it only moves flagged files to a timestamped Archive folder or the Windows Recycle Bin."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does 1-command CSV rollback restore archived files?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Every Archive run writes an action_log CSV recording each file's original path, archive destination path, size, and SHA-256 checksum. Running audit_cleaner.ps1 -RollbackCsv restores each archived file to its original path, skips safely if a target already exists, and verifies SHA-256 integrity."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need administrator privileges or third-party software installed?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Both the Free Lite script and the Pro Toolkit run natively on built-in Windows PowerShell 5.1 or PowerShell 7+ on Windows 10 and 11 with zero third-party installs and no admin rights required."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does SHA-256 duplicate detection avoid false positives?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The script uses fast two-stage verification: it ignores 0-byte placeholder files, pre-groups non-empty files by exact byte size, and then computes cryptographic SHA-256 hashes only for same-size candidates. Two files of identical size with different contents are never flagged as duplicates."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 860px; margin: 40px auto; padding: 0 20px; line-height: 1.75; background: #0b1120; color: #f3f4f6; }
+  nav.breadcrumb { font-size: 14px; color: #9ca3af; margin-bottom: 20px; }
+  nav.breadcrumb a { color: #38bdf8; text-decoration: none; }
+  nav.breadcrumb a:hover { text-decoration: underline; }
+  .eyebrow { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #38bdf8; background: #0c4a6e; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
+  h1 { margin: 0 0 12px; font-size: 32px; line-height: 1.25; color: #f9fafb; }
+  h2 { margin: 34px 0 12px; font-size: 22px; color: #f9fafb; border-bottom: 1px solid #1f2937; padding-bottom: 8px; }
+  h3 { margin: 20px 0 8px; font-size: 17px; color: #7dd3fc; }
+  p, li { color: #d1d5db; }
+  .hero-card, .section-card { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 26px; margin: 22px 0; }
+  .safety-box { background: #0f172a; border-left: 4px solid #34d399; border-radius: 8px; padding: 16px 18px; margin: 16px 0; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  a.btn { display: inline-block; padding: 11px 18px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px; }
+  .p { background: #38bdf8; color: #0b1120; }
+  .p:hover { background: #7dd3fc; }
+  .lite { background: #34d399; color: #0b1120; }
+  .lite:hover { background: #6ee7b7; }
+  .s { background: #1f2937; color: #f3f4f6; border: 1px solid #374151; }
+  .s:hover { background: #374151; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+  th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid #1f2937; }
+  th { color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .yes { color: #34d399; font-weight: 700; }
+  .no { color: #64748b; }
+  pre { background: #020617; border: 1px solid #1f2937; border-radius: 10px; padding: 16px; overflow-x: auto; font-size: 13px; line-height: 1.6; color: #e2e8f0; }
+  code { font-family: Consolas, Monaco, "Courier New", monospace; color: #7dd3fc; }
+  pre code { color: #e2e8f0; }
+  .faq-item { border-bottom: 1px solid #1f2937; padding: 14px 0; }
+  .faq-item:last-child { border-bottom: none; }
+  .faq-item h3 { margin-top: 0; color: #f9fafb; }
+  footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid #1f2937; color: #9ca3af; font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  footer a { color: #38bdf8; text-decoration: none; margin-left: 14px; }
+  footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="../index.html">Auto Tools Hub</a> &rsaquo; Windows Desktop &amp; Downloads Audit Cleaner
+</nav>
+
+<header class="hero-card">
+  <span class="eyebrow">100% Offline PowerShell &bull; Zero Installs &bull; Dry-Run Safety</span>
+  <h1>How to Clean Bloated Windows Desktop &amp; Downloads Folders Safely Offline with PowerShell</h1>
+  <p>You do not need sketchy "PC cleaner" bloatware, background services, or trialware pop-ups to reclaim gigabytes of forgotten <code>.exe</code> installers and duplicate downloads. <strong>Windows Desktop &amp; Downloads Audit Cleaner</strong> runs natively on built-in Windows PowerShell, verifies exact duplicates using <strong>SHA-256 hashes</strong>, and never permanently deletes a single file.</p>
+  <div class="cta-row">
+    <a class="btn p" href="https://satomasayasu.gumroad.com/l/win-desktop-audit-cleaner" target="_blank" rel="noopener">Get Pro Toolkit ($9 Launch / $15 Reg)</a>
+    <a class="btn lite" href="https://satomasayasu.gumroad.com/l/win-desktop-audit-cleaner-lite" target="_blank" rel="noopener">Get Free Lite on Gumroad ($0+)</a>
+    <a class="btn s" href="../samples/lite_desktop_audit.ps1" download>Direct Download Free Lite (.ps1)</a>
+  </div>
+</header>
+
+<main>
+  <section class="section-card">
+    <h2>Safety-First Architecture: Dry-Run Default &amp; 1-Command CSV Rollback</h2>
+    <div class="safety-box">
+      <strong>Core Rule:</strong> No permanent hard deletes ever happen. Every run defaults to read-only <code>DRY-RUN</code>, and <code>-Execute</code> only moves flagged files into a timestamped Archive folder or the Windows Recycle Bin.
+    </div>
+    <ul>
+      <li><strong>Dry-Run HTML Audit First:</strong> Running <code>audit_cleaner.ps1</code> without flags produces a self-contained HTML dashboard (Top Largest Files, Exact SHA-256 Duplicate Groups, Old Installers, Extension Breakdown, and Planned Actions) while leaving every file untouched.</li>
+      <li><strong>Two-Stage SHA-256 Duplicate Verification:</strong> Skips 0-byte placeholders, pre-filters by exact byte size, and hashes same-size candidates with SHA-256 so non-identical files are never misclassified.</li>
+      <li><strong>Smart Protections Built In:</strong> Automatically skips <code>.lnk</code> shortcuts, <code>.git</code>, <code>node_modules</code>, <code>.venv</code>, symlinks/reparse points, and its own archive folder.</li>
+      <li><strong>1-Command Reversible Rollback:</strong> Every archived move is written to <code>action_log_*.csv</code> with original path, destination path, and SHA-256 checksum. Pass <code>-RollbackCsv</code> to restore archived files back to their original locations and verify integrity automatically.</li>
+    </ul>
+  </section>
+
+  <section class="section-card">
+    <h2>Free Lite vs. Pro Toolkit Comparison</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>Free Lite ($0+)</th>
+          <th>Pro Toolkit ($9)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>100% Offline, Built-In PowerShell 5.1 / 7+</td>
+          <td class="yes">Included</td>
+          <td class="yes">Included</td>
+        </tr>
+        <tr>
+          <td>Exact SHA-256 Duplicate Detection</td>
+          <td class="yes">Single Folder</td>
+          <td class="yes">Multi-Folder + Subfolders</td>
+        </tr>
+        <tr>
+          <td>Large / Bloated File Reporting</td>
+          <td class="yes">CSV List</td>
+          <td class="yes">Top-N HTML Leaderboard</td>
+        </tr>
+        <tr>
+          <td>Old Installer Detection (<code>.exe</code>, <code>.msi</code>, <code>.msix</code>, <code>.iso</code>)</td>
+          <td class="no">&mdash;</td>
+          <td class="yes">Configurable Age Rules</td>
+        </tr>
+        <tr>
+          <td>Self-Contained Visual HTML Audit Report + Extension Breakdown</td>
+          <td class="no">&mdash; (CSV only)</td>
+          <td class="yes">Included</td>
+        </tr>
+        <tr>
+          <td>Safe Execute Mode (Timestamped Archive or Windows Recycle Bin)</td>
+          <td class="no">Read-Only</td>
+          <td class="yes">Included (<code>-Execute</code>)</td>
+        </tr>
+        <tr>
+          <td>1-Command CSV Rollback with SHA-256 Verification</td>
+          <td class="no">&mdash;</td>
+          <td class="yes">Included (<code>-RollbackCsv</code>)</td>
+        </tr>
+        <tr>
+          <td>Dummy Sandbox Generator for Risk-Free Testing</td>
+          <td class="no">&mdash;</td>
+          <td class="yes">Included (<code>create_dummy_data.ps1</code>)</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section-card">
+    <h2>PowerShell Usage Examples</h2>
+    <h3>Option A: Run the Free Lite Scanner (Read-Only CSV Export)</h3>
+    <pre><code>powershell -ExecutionPolicy Bypass -File .\lite_desktop_audit.ps1 -Path "$env:USERPROFILE\Downloads" -MinSizeMB 25</code></pre>
+
+    <h3>Option B: Run the Pro Toolkit (Dry-Run &rarr; Safe Archive &rarr; Rollback)</h3>
+    <pre><code># 1. Safe Dry-Run audit (zero files modified) + open HTML report
+powershell -ExecutionPolicy Bypass -File .\audit_cleaner.ps1 -OpenReport
+
+# 2. Execute safe move to timestamped Archive folder (or use -Action RecycleBin)
+powershell -ExecutionPolicy Bypass -File .\audit_cleaner.ps1 -Execute -Action Archive
+
+# 3. Restore archived files back to original paths with SHA-256 check
+powershell -ExecutionPolicy Bypass -File .\audit_cleaner.ps1 -RollbackCsv .\audit_output\action_log_20261130_120000.csv</code></pre>
+  </section>
+
+  <section class="section-card">
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <h3>Will this PowerShell script permanently delete my files?</h3>
+      <p>Never. By default the script runs in read-only Dry-Run mode and touches zero files. Even when you pass <code>-Execute</code>, it never calls permanent delete commands &mdash; it only moves flagged files to a timestamped Archive folder or the Windows Recycle Bin.</p>
+    </div>
+    <div class="faq-item">
+      <h3>How does 1-command CSV rollback restore archived files?</h3>
+      <p>Every Archive run writes an <code>action_log</code> CSV recording each file's original path, archive destination path, size, and SHA-256 checksum. Running <code>audit_cleaner.ps1 -RollbackCsv</code> restores each archived file to its original path, skips safely if a target already exists, and verifies SHA-256 integrity.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Do I need administrator privileges or third-party software installed?</h3>
+      <p>No. Both the Free Lite script and the Pro Toolkit run natively on built-in Windows PowerShell 5.1 or PowerShell 7+ on Windows 10 and 11 with zero third-party installs and no admin rights required.</p>
+    </div>
+    <div class="faq-item">
+      <h3>How does SHA-256 duplicate detection avoid false positives?</h3>
+      <p>The script uses fast two-stage verification: it ignores 0-byte placeholder files, pre-groups non-empty files by exact byte size, and then computes cryptographic SHA-256 hashes only for same-size candidates. Two files of identical size with different contents are never flagged as duplicates.</p>
+    </div>
+  </section>
+
+  <section class="hero-card">
+    <h2>Declutter Desktop &amp; Downloads Without Risking Your Data</h2>
+    <p>Try the free read-only Lite scanner right away, or unlock HTML audit reports, old installer cleanup, safe Archive/Recycle Bin moves, and 1-command rollback for $9 (launch price).</p>
+    <div class="cta-row">
+      <a class="btn p" href="https://satomasayasu.gumroad.com/l/win-desktop-audit-cleaner" target="_blank" rel="noopener">Get Pro Toolkit ($9)</a>
+      <a class="btn lite" href="https://satomasayasu.gumroad.com/l/win-desktop-audit-cleaner-lite" target="_blank" rel="noopener">Free Lite on Gumroad ($0+)</a>
+      <a class="btn s" href="../samples/lite_desktop_audit.ps1" download>Direct Download Lite (.ps1)</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>100% offline PowerShell toolkit. Always review your Dry-Run HTML report before executing moves.</span>
+  <div>
+    <a href="../index.html">&larr; All Toolkits</a>
+    <a href="./local-finance-csv-cleaner.html">&larr; Previous Tool: Finance CSV Cleaner</a>
+  </div>
+</footer>
+</body>
+</html>

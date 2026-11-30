@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Merge Bank &amp; Stripe CSVs Offline in Python — Local Finance CSV Cleaner Guide</title>
+<meta name="description" content="Merge messy bank, credit card, Stripe, and PayPal CSVs offline with Python. Remove duplicate rows, normalize dates to YYYY-MM-DD, categorize tax expenses via JSON rules, and export a live SUMIF Excel workbook.">
+<link rel="canonical" href="https://satomasayasu12.github.io/auto-tools-hub/tools/local-finance-csv-cleaner.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Auto Tools Hub">
+<meta property="og:title" content="Merge Bank &amp; Stripe CSVs Offline in Python — Local Finance CSV Cleaner">
+<meta property="og:description" content="Stop uploading bank statements to cloud SaaS. Merge multi-bank &amp; Stripe CSVs, remove duplicates via SHA-256, and generate a tax-ready Excel workbook in 10 seconds offline.">
+<meta property="og:url" content="https://satomasayasu12.github.io/auto-tools-hub/tools/local-finance-csv-cleaner.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Merge Bank &amp; Stripe CSVs Offline in Python — Local Finance CSV Cleaner">
+<meta name="twitter:description" content="100% offline Python toolkit to merge bank/Stripe CSVs, deduplicate transactions, and export a formula-powered tax Excel workbook.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Local Finance CSV Cleaner (Pro Toolkit)",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Windows, macOS, Linux",
+      "softwareRequirements": "Python 3.10+",
+      "url": "https://satomasayasu12.github.io/auto-tools-hub/tools/local-finance-csv-cleaner.html",
+      "downloadUrl": "https://satomasayasu.gumroad.com/l/local-finance-csv-cleaner",
+      "description": "100% offline Python toolkit that merges bank, credit card, Stripe, and PayPal CSVs, removes exact duplicates via SHA-256, auto-tags tax expense categories via JSON rules, and exports a formula-powered Excel workbook.",
+      "offers": {
+        "@type": "Offer",
+        "price": "9.00",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock",
+        "url": "https://satomasayasu.gumroad.com/l/local-finance-csv-cleaner"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does Local Finance CSV Cleaner upload my bank or Stripe statements to the cloud?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Both the Free Lite script and the Pro Toolkit execute 100% offline on your own computer with zero network requests, zero Plaid connections, and zero telemetry."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does duplicate removal work when merging overlapping monthly CSV exports?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The Pro Toolkit normalizes dates to YYYY-MM-DD and hashes normalized transaction fields using SHA-256 so overlapping bank or Stripe date ranges never create double-counted expenses or revenue."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I customize tax expense categories for my own recurring vendors?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The Pro Toolkit uses an editable rules.json file supporting keyword and regex matching. Any unmatched transactions are isolated into a dedicated Needs Review worksheet inside tax_summary.xlsx."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between the Free Lite script and the $9 Pro Toolkit?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The Free Lite script uses only the Python standard library to normalize dates and remove exact duplicate rows from a single CSV. The Pro Toolkit merges multiple bank, credit card, Stripe, and PayPal CSVs with auto-schema detection, JSON tax categorization, and live SUMIF/COUNTIF Excel reporting."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 860px; margin: 40px auto; padding: 0 20px; line-height: 1.75; background: #0b1120; color: #f3f4f6; }
+  nav.breadcrumb { font-size: 14px; color: #9ca3af; margin-bottom: 20px; }
+  nav.breadcrumb a { color: #38bdf8; text-decoration: none; }
+  nav.breadcrumb a:hover { text-decoration: underline; }
+  .eyebrow { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #38bdf8; background: #0c4a6e; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
+  h1 { margin: 0 0 12px; font-size: 32px; line-height: 1.25; color: #f9fafb; }
+  h2 { margin: 34px 0 12px; font-size: 22px; color: #f9fafb; border-bottom: 1px solid #1f2937; padding-bottom: 8px; }
+  h3 { margin: 20px 0 8px; font-size: 17px; color: #7dd3fc; }
+  p, li { color: #d1d5db; }
+  .hero-card, .section-card { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 26px; margin: 22px 0; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  a.btn { display: inline-block; padding: 11px 18px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px; }
+  .p { background: #38bdf8; color: #0b1120; }
+  .p:hover { background: #7dd3fc; }
+  .lite { background: #34d399; color: #0b1120; }
+  .lite:hover { background: #6ee7b7; }
+  .s { background: #1f2937; color: #f3f4f6; border: 1px solid #374151; }
+  .s:hover { background: #374151; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+  th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid #1f2937; }
+  th { color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .yes { color: #34d399; font-weight: 700; }
+  .no { color: #64748b; }
+  pre { background: #020617; border: 1px solid #1f2937; border-radius: 10px; padding: 16px; overflow-x: auto; font-size: 13px; line-height: 1.6; color: #e2e8f0; }
+  code { font-family: Consolas, Monaco, "Courier New", monospace; color: #7dd3fc; }
+  pre code { color: #e2e8f0; }
+  .faq-item { border-bottom: 1px solid #1f2937; padding: 14px 0; }
+  .faq-item:last-child { border-bottom: none; }
+  .faq-item h3 { margin-top: 0; color: #f9fafb; }
+  footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid #1f2937; color: #9ca3af; font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  footer a { color: #38bdf8; text-decoration: none; margin-left: 14px; }
+  footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="../index.html">Auto Tools Hub</a> &rsaquo; Local Finance CSV Cleaner
+</nav>
+
+<header class="hero-card">
+  <span class="eyebrow">100% Offline Python Toolkit &bull; Bookkeeping &amp; Tax Prep</span>
+  <h1>How to Merge Bank &amp; Stripe CSVs Offline in Python (Tax-Ready Excel in 10 Seconds)</h1>
+  <p>Preparing year-end bookkeeping as a freelancer or indie hacker should not require handing over your bank credentials to Plaid or paying $30/month for cloud accounting software. <strong>Local Finance CSV Cleaner</strong> merges messy bank, credit card, Stripe, and PayPal CSVs on your own machine, strips duplicate rows deterministically, tags tax categories via JSON rules, and builds a formula-powered Excel workbook offline.</p>
+  <div class="cta-row">
+    <a class="btn p" href="https://satomasayasu.gumroad.com/l/local-finance-csv-cleaner" target="_blank" rel="noopener">Get Pro Toolkit ($9 Launch / $15 Reg)</a>
+    <a class="btn lite" href="https://satomasayasu.gumroad.com/l/local-finance-csv-cleaner-lite" target="_blank" rel="noopener">Get Free Lite on Gumroad ($0+)</a>
+    <a class="btn s" href="../samples/lite_csv_cleaner.py" download>Direct Download Free Lite (.py)</a>
+  </div>
+</header>
+
+<main>
+  <section class="section-card">
+    <h2>Why Freelancers Switch to Offline CSV Bookkeeping</h2>
+    <ul>
+      <li><strong>Zero Cloud Exposure:</strong> Bank statements, client names, and Stripe payout histories stay strictly on your local disk.</li>
+      <li><strong>Fixes Broken Exports Automatically:</strong> Standardizes inconsistent dates (<code>MM/DD/YYYY</code>, <code>YYYY/MM/DD</code>, timestamps) into clean <code>YYYY-MM-DD</code> strings.</li>
+      <li><strong>Eliminates Overlapping-Month Duplicates:</strong> Cryptographic SHA-256 deduplication prevents double-counted deductions when combining quarterly or overlapping downloads.</li>
+      <li><strong>3+ Hours Down to 10 Seconds:</strong> Replaces manual copy-pasting and fragile pivot tables with a repeatable CLI command that outputs live <code>SUMIF</code> / <code>COUNTIF</code> Excel formulas.</li>
+    </ul>
+  </section>
+
+  <section class="section-card">
+    <h2>Free Lite vs. Pro Toolkit Comparison</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>Free Lite ($0+)</th>
+          <th>Pro Toolkit ($9)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>100% Offline Local Execution</td>
+          <td class="yes">Included</td>
+          <td class="yes">Included</td>
+        </tr>
+        <tr>
+          <td>Date Normalization to <code>YYYY-MM-DD</code></td>
+          <td class="yes">Single CSV</td>
+          <td class="yes">Multi-File Batch</td>
+        </tr>
+        <tr>
+          <td>Exact Duplicate Row Removal</td>
+          <td class="yes">Single CSV</td>
+          <td class="yes">Cross-File SHA-256 Dedup</td>
+        </tr>
+        <tr>
+          <td>Auto-Schema Detection (Bank / Credit Card / Stripe / PayPal)</td>
+          <td class="no">&mdash;</td>
+          <td class="yes">Included</td>
+        </tr>
+        <tr>
+          <td>Custom JSON Keyword &amp; Regex Tax Expense Categorizer</td>
+          <td class="no">&mdash;</td>
+          <td class="yes">Included (<code>rules.json</code>)</td>
+        </tr>
+        <tr>
+          <td>Formula-Powered Excel Workbook (<code>SUMIF</code> / <code>COUNTIF</code> + Needs Review tab)</td>
+          <td class="no">&mdash; (CSV output)</td>
+          <td class="yes">Included (<code>tax_summary.xlsx</code>)</td>
+        </tr>
+        <tr>
+          <td>External Dependencies</td>
+          <td>Zero (Python stdlib)</td>
+          <td><code>openpyxl</code> only</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section-card">
+    <h2>CLI Usage Examples</h2>
+    <h3>Option A: Run the Free Lite Script (Zero Dependencies)</h3>
+    <pre><code>python lite_csv_cleaner.py raw_bank_export.csv -o cleaned_lite.csv --date-col "Date"</code></pre>
+
+    <h3>Option B: Run the Pro Toolkit (Multi-CSV Merge + Tax Excel Report)</h3>
+    <pre><code># 1. Install openpyxl once
+pip install -r requirements.txt
+
+# 2. Test immediately with included sample CSVs
+python cleaner.py --input sample_data --rules rules.json --output output
+
+# 3. Run on your own bank, Stripe, and PayPal CSV folder
+python cleaner.py --input my_2026_csvs --rules rules.json --output tax_2026_report</code></pre>
+    <p>The Pro script generates <code>tax_summary.xlsx</code> containing three structured sheets: <strong>Summary</strong> (live Income, Expenses, Net Profit, and Category totals), <strong>All Transactions</strong> (sorted and filter-ready), and <strong>Needs Review</strong> (uncategorized rows isolated for quick tagging).</p>
+  </section>
+
+  <section class="section-card">
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <h3>Does Local Finance CSV Cleaner upload my bank or Stripe statements to the cloud?</h3>
+      <p>No. Both the Free Lite script and the Pro Toolkit execute 100% offline on your own computer with zero network requests, zero Plaid connections, and zero telemetry.</p>
+    </div>
+    <div class="faq-item">
+      <h3>How does duplicate removal work when merging overlapping monthly CSV exports?</h3>
+      <p>The Pro Toolkit normalizes dates to <code>YYYY-MM-DD</code> and hashes normalized transaction fields using SHA-256 so overlapping bank or Stripe date ranges never create double-counted expenses or revenue.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Can I customize tax expense categories for my own recurring vendors?</h3>
+      <p>Yes. The Pro Toolkit uses an editable <code>rules.json</code> file supporting keyword and regex matching. Any unmatched transactions are isolated into a dedicated <em>Needs Review</em> worksheet inside <code>tax_summary.xlsx</code>.</p>
+    </div>
+    <div class="faq-item">
+      <h3>What is the difference between the Free Lite script and the $9 Pro Toolkit?</h3>
+      <p>The Free Lite script uses only the Python standard library to normalize dates and remove exact duplicate rows from a single CSV. The Pro Toolkit merges multiple bank, credit card, Stripe, and PayPal CSVs with auto-schema detection, JSON tax categorization, and live <code>SUMIF</code>/<code>COUNTIF</code> Excel reporting.</p>
+    </div>
+  </section>
+
+  <section class="hero-card">
+    <h2>Ready to Clean Your Bookkeeping CSVs Locally?</h2>
+    <p>Start with the free zero-dependency Lite script or grab the full Pro Toolkit for a one-time $9 launch price (regularly $15).</p>
+    <div class="cta-row">
+      <a class="btn p" href="https://satomasayasu.gumroad.com/l/local-finance-csv-cleaner" target="_blank" rel="noopener">Get Pro Toolkit ($9)</a>
+      <a class="btn lite" href="https://satomasayasu.gumroad.com/l/local-finance-csv-cleaner-lite" target="_blank" rel="noopener">Free Lite on Gumroad ($0+)</a>
+      <a class="btn s" href="../samples/lite_csv_cleaner.py" download>Direct Download Lite (.py)</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Disclaimer: For bookkeeping preparation only. Not tax or legal advice.</span>
+  <div>
+    <a href="../index.html">&larr; All Toolkits</a>
+    <a href="./win-desktop-audit-cleaner.html">Next Tool: Windows Audit Cleaner &rarr;</a>
+  </div>
+</footer>
+</body>
+</html>

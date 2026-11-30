@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://satomasayasu12.github.io/auto-tools-hub/sitemap.xml
